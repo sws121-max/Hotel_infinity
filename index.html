@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Infinity - Luxury Redefined</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.2/dist/gsap.min.js"></script>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        :root {
+            --primary: #2c3e50;
+            --secondary: #e67e22;
+            --accent: #3498db;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #27ae60;
+        }
+
+        body {
+            background-color: #f9f9f9;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        /* Header Styles */
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, #1a2530 100%);
+            color: white;
+            padding: 1rem 5%;
+            position: fixed;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--secondary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo i {
+            margin-right: 10px;
+            color: var(--accent);
+            font-size: 2.2rem;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav ul li {
+            margin: 0 15px;
+        }
+
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            position: relative;
+            padding: 5px 0;
+        }
+
+        nav ul li a:after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: 0;
+            left: 0;
+            background-color: var(--secondary);
+            transition: width 0.3s;
+        }
+
+        nav ul li a:hover:after {
+            width: 100%;
+        }
+
+        nav ul li a:hover {
+            color: var(--secondary);
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&h=900&q=80') no-repeat center center/cover;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            padding-top: 80px;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            animation: fadeIn 1.5s ease-in-out;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .hero p {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .btn {
+            display: inline-block;
+            background: var(--secondary);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .btn:hover {
+            background: var(--primary);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Section Styles */
+        section {
+            padding: 5rem 5%;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-title h2 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-title h2:after {
+            content: '';
+            position: absolute;
+            width: 50%;
+            height: 3px;
+            background: var(--secondary);
+            bottom: -10px;
+            left: 25%;
+        }
+
+        .section-title p {
+            color: #777;
+            font-size: 1.2rem;
+        }
+
+        /* Rooms Section */
+        .rooms-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .room-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .room-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .room-img {
+            height: 200px;
+            overflow: hidden;
+        }
+
+        .room-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+
+        .room-card:hover .room-img img {
+            transform: scale(1.1);
+        }
+
+        .room-details {
+            padding: 1.5rem;
+        }
+
+        .room-details h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .room-features {
+            display: flex;
+            justify-content: space-between;
+            margin: 1rem 0;
+            color: #777;
+        }
+
+        .room-price {
+            color: var(--secondary);
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 1rem 0;
+        }
+
+        /* Party Halls */
+        .party-halls {
+            background: var(--light);
+        }
+
+        .halls-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .hall-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .hall-img {
+            height: 250px;
+            overflow: hidden;
+        }
+
+        .hall-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .hall-details {
+            padding: 1.5rem;
+        }
+
+        /* Reviews */
+        .reviews-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .review-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+        }
+
+        .review-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .reviewer {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .reviewer-img {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin-right: 1rem;
+        }
+
+        .reviewer-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .reviewer-info h4 {
+            font-size: 1.2rem;
+            color: var(--primary);
+        }
+
+        .stars {
+            color: #f1c40f;
+            margin: 0.5rem 0;
+        }
+
+        /* Booking Form */
+        .booking {
+            background: linear-gradient(135deg, var(--primary) 0%, #1a2530 100%);
+            color: white;
+        }
+
+        .booking-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Footer */
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 3rem 5%;
+            text-align: center;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            text-align: left;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--secondary);
+        }
+
+        .footer-section p {
+            margin-bottom: 0.5rem;
+        }
+
+        .social-icons a {
+            display: inline-block;
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 40px;
+            margin-right: 10px;
+            transition: background 0.3s;
+        }
+
+        .social-icons a:hover {
+            background: var(--secondary);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 2rem;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s, transform 0.5s;
+        }
+
+        .animate.animated {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 3D Room Showcase */
+        .room-showcase {
+            perspective: 1000px;
+            height: 300px;
+            margin: 3rem auto;
+            position: relative;
+        }
+
+        .showcase-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+        }
+
+        .room-showcase:hover .showcase-inner {
+            transform: rotateY(180deg);
+        }
+
+        .showcase-front, .showcase-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .showcase-front {
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .showcase-back {
+            background: white;
+            color: var(--primary);
+            transform: rotateY(180deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            nav ul {
+                display: none;
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero p {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // React Components
+        const { useState, useEffect, useRef } = React;
+
+        // Header Component
+        const Header = () => {
+            return (
+                <header>
+                    <div className="header-container">
+                        <a href="#" className="logo">
+                            <i className="fas fa-infinity"></i>
+                            Hotel Infinity
+                        </a>
+                        <nav>
+                            <ul>
+                                <li><a href="#home">Home</a></li>
+                                <li><a href="#rooms">Rooms</a></li>
+                                <li><a href="#halls">Party Halls</a></li>
+                                <li><a href="#reviews">Reviews</a></li>
+                                <li><a href="#booking">Book Now</a></li>
+                            </ul>
+                        </nav>
+                    </div>
+                </header>
+            );
+        };
+
+        // Hero Section Component
+        const Hero = () => {
+            return (
+                <section id="home" className="hero">
+                    <div className="hero-content">
+                        <h1>Welcome to Hotel Infinity</h1>
+                        <p>Experience Luxury Redefined with Unmatched Comfort and Service</p>
+                        <a href="#booking" className="btn">Book Your Stay</a>
+                    </div>
+                </section>
+            );
+        };
+
+        // Rooms Component
+        const Rooms = () => {
+            const [rooms] = useState([
+                {
+                    id: 1,
+                    name: "Deluxe AC Room",
+                    type: "AC",
+                    price: 4999,
+                    image: "https://images.unsplash.com/photo-1611892440504-42a792e24d32?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400&q=80",
+                    amenities: ["Air Conditioning", "Free WiFi", "TV", "King Size Bed"]
+                },
+                {
+                    id: 2,
+                    name: "Executive AC Suite",
+                    type: "AC",
+                    price: 7999,
+                    image: "https://images.unsplash.com/photo-1566665797739-1674de7a421a?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400&q=80",
+                    amenities: ["Air Conditioning", "Free WiFi", "TV", "Sitting Area", "Mini Bar"]
+                },
+                {
+                    id: 3,
+                    name: "Standard Non-AC Room",
+                    type: "Non-AC",
+                    price: 2999,
+                    image: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400&q=80",
+                    amenities: ["Fan", "Free WiFi", "TV", "Queen Size Bed"]
+                }
+            ]);
+
+            return (
+                <section id="rooms" className="rooms">
+                    <div className="section-title">
+                        <h2>Our Rooms</h2>
+                        <p>Luxurious accommodations designed for your comfort</p>
+                    </div>
+                    
+                    <div className="room-showcase">
+                        <div className="showcase-inner">
+                            <div className="showcase-front">
+                                <h3>3D Room Preview</h3>
+                                <p>Hover to see room details</p>
+                            </div>
+                            <div className="showcase-back">
+                                <p>Our rooms feature premium furnishings, luxurious bedding, and modern amenities to ensure a comfortable stay.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div className="rooms-container">
+                        {rooms.map(room => (
+                            <div key={room.id} className="room-card animate">
+                                <div className="room-img">
+                                    <img src={room.image} alt={room.name} />
+                                </div>
+                                <div className="room-details">
+                                    <h3>{room.name}</h3>
+                                    <div className="room-features">
+                                        <span><i className="fas fa-snowflake"></i> {room.type}</span>
+                                        <span><i className="fas fa-ruler-combined"></i> 350 sq.ft.</span>
+                                    </div>
+                                    <div className="room-amenities">
+                                        {room.amenities.map((item, index) => (
+                                            <span key={index} className="amenity">{item}</span>
+                                        ))}
+                                    </div>
+                                    <div className="room-price">
+                                        ₹{room.price}/night
+                                    </div>
+                                    <button className="btn" onClick={() => handleBooking(room)}>Book Now</button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </section>
+            );
+        };
+
+        // Party Halls Component
+        const PartyHalls = () => {
+            const [halls] = useState([
+                {
+                    id: 1,
+                    name: "Grand Ballroom",
+                    capacity: 500,
+                    price: 99999,
+                    image: "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400&q=80"
+                },
+                {
+                    id: 2,
+                    name: "Royal Conference Hall",
+                    capacity: 200,
+                    price: 49999,
+                    image: "https://images.unsplash.com/photo-1497366811353-6870744d04b2?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400&q=80"
+                },
+                {
+                    id: 3,
+                    name: "Infinity Banquet Hall",
+                    capacity: 300,
+                    price: 79999,
+                    image: "https://images.unsplash.com/photo-1549497535-04b4ffa63c2c?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400&q=80"
+                }
+            ]);
+
+            return (
+                <section id="halls" className="party-halls">
+                    <div className="section-title">
+                        <h2>Party Halls</h2>
+                        <p>Perfect venues for your special occasions</p>
+                    </div>
+                    <div className="halls-container">
+                        {halls.map(hall => (
+                            <div key={hall.id} className="hall-card animate">
+                                <div className="hall-img">
+                                    <img src={hall.image} alt={hall.name} />
+                                </div>
+                                <div className="hall-details">
+                                    <h3>{hall.name}</h3>
+                                    <p><i className="fas fa-users"></i> Capacity: {hall.capacity} people</p>
+                                    <p><i className="fas fa-rupee-sign"></i> Starting at ₹{hall.price}</p>
+                                    <button className="btn" onClick={() => handleHallBooking(hall)}>Book Now</button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </section>
+            );
+        };
+
+        // Reviews Component
+        const Reviews = () => {
+            const [reviews] = useState([
+                {
+                    id: 1,
+                    name: "Rahul Sharma",
+                    rating: 5,
+                    image: "https://randomuser.me/api/portraits/men/32.jpg",
+                    comment: "The stay was absolutely wonderful. The AC room was spacious and the service was exceptional."
+                },
+                {
+                    id: 2,
+                    name: "Priya Patel",
+                    rating: 4,
+                    image: "https://randomuser.me/api/portraits/women/44.jpg",
+                    comment: "Great hotel with amazing amenities. The party hall was perfect for our wedding reception."
+                },
+                {
+                    id: 3,
+                    name: "Amit Verma",
+                    rating: 5,
+                    image: "https://randomuser.me/api/portraits/men/62.jpg",
+                    comment: "The infinity banquet hall lived up to its name. Our corporate event was a huge success."
+                }
+            ]);
+
+            return (
+                <section id="reviews" className="reviews">
+                    <div className="section-title">
+                        <h2>Guest Reviews</h2>
+                        <p>What our guests say about their experience</p>
+                    </div>
+                    <div className="reviews-container">
+                        {reviews.map(review => (
+                            <div key={review.id} className="review-card animate">
+                                <div className="reviewer">
+                                    <div className="reviewer-img">
+                                        <img src={review.image} alt={review.name} />
+                                    </div>
+                                    <div className="reviewer-info">
+                                        <h4>{review.name}</h4>
+                                        <div className="stars">
+                                            {'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}
+                                        </div>
+                                    </div>
+                                </div>
+                                <p>{review.comment}</p>
+                            </div>
+                        ))}
+                    </div>
+                </section>
+            );
+        };
+
+        // Booking Component
+        const Booking = () => {
+            const [formData, setFormData] = useState({
+                name: '',
+                email: '',
+                phone: '',
+                checkIn: '',
+                checkOut: '',
+                roomType: 'AC',
+                guests: 1,
+                message: ''
+            });
+
+            const handleChange = (e) => {
+                setFormData({
+                    ...formData,
+                    [e.target.name]: e.target.value
+                });
+            };
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                // In a real app, this would connect to your backend
+                initiateRazorpayPayment();
+            };
+
+            const initiateRazorpayPayment = () => {
+                const options = {
+                    key: "rzp_test_1DP5mmOlF5G5ag", // Test key - replace with your actual key
+                    amount: 499900, // amount in paise (4999 INR)
+                    currency: "INR",
+                    name: "Hotel Infinity",
+                    description: "Room Booking",
+                    image: "https://example.com/your_logo",
+                    handler: function(response) {
+                        alert("Payment successful! Payment ID: " + response.razorpay_payment_id);
+                        // Here you would typically send this to your server for verification
+                    },
+                    prefill: {
+                        name: formData.name,
+                        email: formData.email,
+                        contact: formData.phone
+                    },
+                    theme: {
+                        color: "#3498db"
+                    }
+                };
+                
+                const rzp = new Razorpay(options);
+                rzp.open();
+            };
+
+            return (
+                <section id="booking" className="booking">
+                    <div className="section-title">
+                        <h2>Book Your Stay</h2>
+                        <p>Reserve your room or event hall today</p>
+                    </div>
+                    <div className="booking-container">
+                        <form onSubmit={handleSubmit}>
+                            <div className="form-group">
+                                <label htmlFor="name">Full Name</label>
+                                <input type="text" id="name" name="name" value={formData.name} onChange={handleChange} required />
+                            </div>
+                            <div className="form-group">
+                                <label htmlFor="email">Email Address</label>
+                                <input type="email" id="email" name="email" value={formData.email} onChange={handleChange} required />
+                            </div>
+                            <div className="form-group">
+                                <label htmlFor="phone">Phone Number</label>
+                                <input type="tel" id="phone" name="phone" value={formData.phone} onChange={handleChange} required />
+                            </div>
+                            <div className="form-group">
+                                <label htmlFor="checkIn">Check-in Date</label>
+                                <input type="date" id="checkIn" name="checkIn" value={formData.checkIn} onChange={handleChange} required />
+                            </div>
+                            <div className="form-group">
+                                <label htmlFor="checkOut">Check-out Date</label>
+                                <input type="date" id="checkOut" name="checkOut" value={formData.checkOut} onChange={handleChange} required />
+                            </div>
+                            <div className="form-group">
+                                <label htmlFor="roomType">Room Type</label>
+                                <select id="roomType" name="roomType" value={formData.roomType} onChange={handleChange}>
+                                    <option value="AC">AC Room</option>
+                                    <option value="Non-AC">Non-AC Room</option>
+                                    <option value="Suite">Executive Suite</option>
+                                </select>
+                            </div>
+                            <div className="form-group">
+                                <label htmlFor="guests">Number of Guests</label>
+                                <input type="number" id="guests" name="guests" min="1" max="10" value={formData.guests} onChange={handleChange} required />
+                            </div>
+                            <div className="form-group">
+                                <label htmlFor="message">Special Requests</label>
+                                <textarea id="message" name="message" rows="4" value={formData.message} onChange={handleChange}></textarea>
+                            </div>
+                            <button type="submit" className="btn">Proceed to Payment</button>
+                        </form>
+                        <div className="booking-info">
+                            <h3>Why Book With Us?</h3>
+                            <ul>
+                                <li><i className="fas fa-check-circle"></i> Best Price Guarantee</li>
+                                <li><i className="fas fa-check-circle"></i> No Booking Fees</li>
+                                <li><i className="fas fa-check-circle"></i> Instant Confirmation</li>
+                                <li><i className="fas fa-check-circle"></i> 24/7 Customer Support</li>
+                            </ul>
+                            <div className="contact-info">
+                                <h3>Contact Us</h3>
+                                <p><i className="fas fa-phone"></i> +91 9876543210</p>
+                                <p><i className="fas fa-envelope"></i> info@hotelinfinity.com</p>
+                                <p><i className="fas fa-map-marker-alt"></i> 123 Luxury Street, Mumbai, India</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        // Footer Component
+        const Footer = () => {
+            return (
+                <footer>
+                    <div className="footer-content">
+                        <div className="footer-section">
+                            <h3>Hotel Infinity</h3>
+                            <p>Experience the epitome of luxury and comfort at Hotel Infinity, where we redefine hospitality with our exceptional services and amenities.</p>
+                        </div>
+                        <div className="footer-section">
+                            <h3>Quick Links</h3>
+                            <p><a href="#home">Home</a></p>
+                            <p><a href="#rooms">Rooms & Suites</a></p>
+                            <p><a href="#halls">Party Halls</a></p>
+                            <p><a href="#booking">Book Now</a></p>
+                        </div>
+                        <div className="footer-section">
+                            <h3>Connect With Us</h3>
+                            <div className="social-icons">
+                                <a href="#"><i className="fab fa-facebook-f"></i></a>
+                                <a href="#"><i className="fab fa-twitter"></i></a>
+                                <a href="#"><i className="fab fa-instagram"></i></a>
+                                <a href="#"><i className="fab fa-linkedin-in"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="footer-bottom">
+                        <p>&copy; 2023 Hotel Infinity. All Rights Reserved.</p>
+                    </div>
+                </footer>
+            );
+        };
+
+        // Main App Component
+        const App = () => {
+            useEffect(() => {
+                // Animation on scroll
+                const animateElements = document.querySelectorAll('.animate');
+                
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('animated');
+                        }
+                    });
+                }, { threshold: 0.1 });
+                
+                animateElements.forEach(element => {
+                    observer.observe(element);
+                });
+
+                // GSAP animations
+                gsap.from(".logo", { duration: 1, y: -100, opacity: 0 });
+                gsap.from("nav ul li", { duration: 1, opacity: 0, delay: 0.5, stagger: 0.2 });
+            }, []);
+
+            return (
+                <div className="App">
+                    <Header />
+                    <Hero />
+                    <Rooms />
+                    <PartyHalls />
+                    <Reviews />
+                    <Booking />
+                    <Footer />
+                </div>
+            );
+        };
+
+        // Helper functions
+        const handleBooking = (room) => {
+            alert(`Booking ${room.name} for ₹${room.price}/night`);
+            // Scroll to booking section
+            document.getElementById('booking').scrollIntoView({ behavior: 'smooth' });
+        };
+
+        const handleHallBooking = (hall) => {
+            alert(`Booking ${hall.name} for ₹${hall.price}`);
+            // Scroll to booking section
+            document.getElementById('booking').scrollIntoView({ behavior: 'smooth' });
+        };
+
+        // Render the App
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
